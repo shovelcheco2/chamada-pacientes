@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 40 1120 700" role="img" aria-label="Planta da unidade">
+  <path class="comodo espera" d="M60 300 H1140 V420 H750 V720 H450 V420 H60 Z"/>
+
+  <rect class="comodo" data-sala="consultorio1" x="60" y="60" width="270" height="240"/>
+  <rect class="comodo" data-sala="consultorio2" x="330" y="60" width="270" height="240"/>
+  <rect class="comodo" data-sala="triagem" x="600" y="60" width="270" height="240"/>
+  <rect class="comodo" data-sala="vacina" x="870" y="60" width="270" height="240"/>
+
+  <rect class="comodo" data-sala="enfermagem" x="60" y="420" width="240" height="220"/>
+  <rect class="comodo" x="300" y="420" width="150" height="220"/>
+  <rect class="comodo" x="750" y="420" width="150" height="220"/>
+  <rect class="comodo" data-sala="odontologia" x="900" y="420" width="240" height="220"/>
+
+  <text class="rotulo" x="195" y="180">Consult. 1</text>
+  <text class="rotulo" x="465" y="180">Consult. 2</text>
+  <text class="rotulo" x="735" y="180">Triagem</text>
+  <text class="rotulo" x="1005" y="180">Vacina</text>
+  <text class="rotulo" x="180" y="530">Enfermagem</text>
+  <text class="rotulo" x="1020" y="530">Odontologia</text>
+
+  <g id="voce-esta-aqui" transform="translate(600 620)">
+    <circle class="voce-onda" r="44"/>
+    <circle class="voce-ponto" r="24"/>
+  </g>
+</svg>

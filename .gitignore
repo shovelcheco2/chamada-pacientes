@@ -1,0 +1,8 @@
+cache/
+fotos/*
+!fotos/.gitkeep
+vozes/*.onnx
+vozes/*.onnx.json
+__pycache__/
+*.tmp
+.playwright-mcp/

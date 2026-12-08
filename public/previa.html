@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Prévia do painel</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #2b2f36; color: #eee; font-family: "Segoe UI", "DejaVu Sans", Arial, sans-serif; display: flex; height: 100vh; }
+  #tv { flex: 1; display: grid; place-items: center; padding: 20px; min-width: 0; }
+  #moldura { background: #000; padding: 14px; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  #escala { width: 1280px; height: 720px; transform-origin: top left; }
+  iframe { width: 1280px; height: 720px; border: 0; display: block; background: #10151c; }
+  aside { width: 300px; background: #1f2329; padding: 18px; overflow-y: auto; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p { font-size: 13px; color: #aab; margin: 0 0 16px; }
+  label { font-size: 13px; display: block; margin: 10px 0 4px; color: #ccd; }
+  input, select { width: 100%; padding: 8px; font-size: 14px; border-radius: 6px; border: 1px solid #444; background: #2b2f36; color: #fff; }
+  button { width: 100%; margin-top: 8px; padding: 10px; border: 0; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; color: #fff; }
+  .sala { display: flex; align-items: center; gap: 8px; justify-content: flex-start; }
+  .cinza { background: #3a404a; }
+  #res { font-size: 12px; color: #9c9; margin-top: 10px; min-height: 16px; }
+</style>
+</head>
+<body>
+<div id="tv"><div id="moldura"><div id="escala"><iframe id="painel" src="/painel?mudo=1"></iframe></div></div></div>
+<aside>
+  <h1>Prévia do painel</h1>
+  <p>Tela da TV em 1280×720. Sem som por padrão (a TV fala). Para ouvir aqui, marque abaixo e clique no painel uma vez.</p>
+  <label class="sala"><input type="checkbox" id="som" style="width:auto"> Som neste computador</label>
+  <label>Nome</label><input id="nome" value="Maria Aparecida dos Santos">
+  <label>Profissional (aparece na tela, não é falado)</label><input id="prof" value="Dra. Carla Mendes">
+  <label>Como pronunciar (opcional)</label><input id="pron" value="">
+  <div id="salas"></div>
+  <button class="cinza" id="fila">Testar fila (3 chamadas seguidas)</button>
+  <button class="cinza" id="recarregar">Recarregar painel</button>
+  <div id="res"></div>
+</aside>
+<script>
+const $ = id => document.getElementById(id);
+function ajustar() {
+  const area = $('tv').getBoundingClientRect();
+  const k = Math.min((area.width - 68) / 1280, (area.height - 68) / 720, 1.5);
+  $('escala').style.transform = `scale(${k})`;
+  $('moldura').style.width = (1280 * k + 28) + 'px';
+  $('moldura').style.height = (720 * k + 28) + 'px';
+}
+addEventListener('resize', ajustar); ajustar();
+
+let salas = [];
+async function chamar(sala_id, nome, pronuncia, profissional) {
+  const r = await fetch('/api/chamar', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sala_id, nome, pronuncia, profissional }) });
+  const d = await r.json();
+  $('res').textContent = r.ok ? `Enviado (${d.voz ? 'com voz' : 'sem voz'})` : d.erro;
+}
+fetch('/api/config').then(r => r.json()).then(c => {
+  salas = c.salas;
+  $('salas').innerHTML = '<label>Chamar para:</label>' + salas.map(s =>
+    `<button class="sala" style="background:${s.cor}" data-id="${s.id}"><span>${s.simbolo || ''}</span>${s.nome}</button>`).join('');
+});
+$('salas').addEventListener('click', e => {
+  const b = e.target.closest('[data-id]'); if (!b) return;
+  chamar(b.dataset.id, $('nome').value, $('pron').value, $('prof').value);
+});
+$('fila').onclick = async () => {
+  const nomes = ['João Pedro Lima', 'Ana Beatriz Souza', 'Francisco das Chagas Oliveira'];
+  for (let i = 0; i < 3; i++) await chamar(salas[i % salas.length].id, nomes[i], '', ['Dr. Paulo Henrique', 'Enf. Juliana Rocha', 'Dra. Carla Mendes'][i]);
+};
+$('recarregar').onclick = () => $('painel').contentWindow.location.reload();
+$('som').onchange = e => { $('painel').src = e.target.checked ? '/painel' : '/painel?mudo=1'; };
+</script>
+</body>
+</html>

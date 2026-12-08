@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Wi-Fi do painel</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #10151c; color: #fff; font-family: "DejaVu Sans", "Segoe UI", Arial, sans-serif; cursor: none; }
+  body { padding: 4vh 6vw; display: flex; flex-direction: column; gap: 2.5vh; }
+  h1 { font-size: 5.5vh; }
+  #atual { font-size: 3.2vh; color: #cfd8e3; }
+  #atual b { color: #fff; }
+  #lista { flex: 1; overflow: hidden; border-top: 2px solid #2a3442; }
+  .rede { display: flex; align-items: center; gap: 2vw; font-size: 4vh; padding: 1.4vh 1.5vw; border-bottom: 1px solid #2a3442; }
+  .rede .nome { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rede .sinal { font-family: monospace; letter-spacing: -0.3vh; color: #9fb0c3; }
+  .rede .uso { font-size: 2.6vh; background: #1e9e50; padding: .4vh 1vw; border-radius: 1vh; }
+  .rede.sel { background: #1E6FD9; border-radius: 1vh; }
+  .rede.sel .sinal { color: #fff; }
+  #senhaBox { display: none; font-size: 3.6vh; }
+  #senhaBox input { width: 100%; font-size: 5vh; padding: 1.5vh 1.5vw; margin-top: 1.5vh; border-radius: 1vh; border: 3px solid #1E6FD9;
+    background: #fff; color: #000; font-family: "DejaVu Sans Mono", monospace; }
+  #senhaBox small { display: block; color: #9fb0c3; font-size: 2.4vh; margin-top: 1vh; }
+  #msg { font-size: 3.6vh; min-height: 5vh; }
+  #msg.ok { color: #6ee38f; } #msg.erro { color: #ff8a80; } #msg.info { color: #ffd479; }
+  #teclas { font-size: 2.6vh; color: #9fb0c3; }
+  kbd { background: #2a3442; color: #fff; border-radius: .6vh; padding: .2vh .8vw; font-family: inherit; }
+</style>
+</head>
+<body>
+  <h1>📶 Wi-Fi do painel</h1>
+  <div id="atual">Verificando…</div>
+  <div id="lista"></div>
+  <div id="senhaBox">
+    Senha da rede <b id="senhaRede"></b>:
+    <input id="senha" type="password" autocomplete="off" spellcheck="false">
+    <small id="senhaDica">A senha fica escondida. Aperte <kbd>Tab</kbd> para mostrar e conferir; aperte de novo para esconder.</small>
+  </div>
+  <div id="msg"></div>
+  <div id="teclas"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let redes = [];
+let sel = 0;
+let modo = 'lista';
+let escolhida = null;
+
+const TECLAS = {
+  lista: '<kbd>↑</kbd> <kbd>↓</kbd> escolher &nbsp; <kbd>Enter</kbd> conectar &nbsp; <kbd>R</kbd> atualizar lista &nbsp; <kbd>Esc</kbd> voltar ao painel',
+  senha: '<kbd>Enter</kbd> conectar &nbsp; <kbd>Tab</kbd> mostrar/esconder senha &nbsp; <kbd>Esc</kbd> cancelar',
+  conectando: 'Conectando… aguarde. &nbsp; <kbd>Esc</kbd> voltar ao painel',
+};
+
+function esc(t) { return String(t ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+function msg(tipo, texto) { $('msg').className = tipo; $('msg').textContent = texto; }
+function barras(s) { const n = s >= 75 ? 4 : s >= 55 ? 3 : s >= 35 ? 2 : 1; return '▮'.repeat(n) + '▯'.repeat(4 - n); }
+
+function setModo(m) {
+  modo = m;
+  $('teclas').innerHTML = TECLAS[m];
+  $('senhaBox').style.display = m === 'senha' ? 'block' : 'none';
+  if (m === 'senha') { $('senha').value = ''; $('senha').type = 'password'; $('senha').focus(); }
+  else { $('senha').type = 'password'; $('senha').blur(); }
+}
+
+function desenhar() {
+  const max = Math.max(1, Math.floor(($('lista').clientHeight || 600) / (window.innerHeight * 0.075)));
+  const inicio = Math.max(0, Math.min(sel - Math.floor(max / 2), redes.length - max));
+  $('lista').innerHTML = redes.length ? redes.slice(inicio, inicio + max).map((r, i) => `
+    <div class="rede ${inicio + i === sel ? 'sel' : ''}">
+      <span class="nome">${r.segura ? '🔒' : '🔓'} ${esc(r.ssid)}</span>
+      ${r.em_uso ? '<span class="uso">conectado</span>' : ''}
+      <span class="sinal">${barras(r.sinal)} ${r.sinal}%</span>
+    </div>`).join('') : '<div class="rede">Nenhuma rede encontrada. Aperte R para procurar de novo.</div>';
+}
+
+async function carregar(varrer) {
+  if (varrer) msg('info', 'Procurando redes…');
+  try {
+    const r = await fetch('/api/rede' + (varrer ? '?varrer=1' : ''));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erro);
+    redes = d.redes;
+    sel = Math.min(sel, Math.max(0, redes.length - 1));
+    const ip = d.ips[0];
+    $('atual').innerHTML = d.atual
+      ? `Conectado em <b>${esc(d.atual.ssid)}</b> (sinal ${d.atual.sinal}%)` + (ip ? ` · endereço do painel: <b>${ip}:8000</b>` : '')
+      : '<b style="color:#ff8a80">Sem Wi-Fi.</b> Escolha uma rede abaixo.';
+    if (varrer) msg('', '');
+    desenhar();
+  } catch (e) {
+    msg('erro', 'Erro ao ler as redes: ' + e.message);
+  }
+}
+
+async function conectar(senha) {
+  setModo('conectando');
+  msg('info', `Conectando em “${escolhida.ssid}”… (pode levar até 30 segundos)`);
+  try {
+    const r = await fetch('/api/rede/conectar', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ssid: escolhida.ssid, senha }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erro);
+    const ip = d.ips[0];
+    msg('ok', `✓ Conectado em “${escolhida.ssid}”!` + (ip ? ` Endereço do painel: ${ip}:8000.` : '') + ' Voltando ao painel em 5 s (Esc volta já).');
+    setModo('lista');
+    carregar(false);
+    setTimeout(() => { if (modo === 'lista') location.replace('/painel'); }, 5000);
+  } catch (e) {
+    msg('erro', '✗ ' + e.message);
+    setModo(escolhida.segura ? 'senha' : 'lista');
+    if (escolhida.segura) $('senhaRede').textContent = '“' + escolhida.ssid + '”';
+  }
+}
+
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && modo !== 'senha') { e.preventDefault(); location.replace('/painel'); return; }
+  if (modo === 'conectando') { e.preventDefault(); return; }
+  if (modo === 'senha') {
+    if (e.key === 'Enter') { e.preventDefault(); conectar($('senha').value); }
+    else if (e.key === 'Tab') { e.preventDefault(); const c = $('senha'); c.type = c.type === 'password' ? 'text' : 'password'; c.focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); msg('', ''); setModo('lista'); }
+    return;
+  }
+  if (e.key === 'ArrowDown') { sel = Math.min(redes.length - 1, sel + 1); desenhar(); }
+  else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); desenhar(); }
+  else if (e.key === 'r' || e.key === 'R' || e.key === 'F5') { e.preventDefault(); carregar(true); }
+  else if (e.key === 'Escape') location.href = '/painel';
+  else if (e.key === 'Enter' && redes[sel]) {
+    escolhida = redes[sel];
+    msg('', '');
+    if (escolhida.segura) { $('senhaRede').textContent = '“' + escolhida.ssid + '”'; setModo('senha'); }
+    else conectar('');
+  }
+});
+
+setModo('lista');
+carregar(true);
+</script>
+</body>
+</html>

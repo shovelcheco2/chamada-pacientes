@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chamada de Pacientes</title>
+<style>
+  body { font-family: "Segoe UI", "DejaVu Sans", Arial, sans-serif; background: #f2f4f7; color: #1b2430; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+  h1 { font-size: 26px; }
+  a { display: block; background: #fff; color: #1a6aa3; text-decoration: none; font-size: 20px; font-weight: 600;
+    padding: 16px 20px; border-radius: 10px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  a small { display: block; font-size: 15px; font-weight: 400; color: #556; margin-top: 4px; }
+</style>
+</head>
+<body>
+  <h1 id="posto">Chamada de Pacientes</h1>
+  <a href="/extensao">Instalar a extensão do PEC<small>O botão “Chamar no painel” no atendimento</small></a>
+  <a href="/painel">Painel da sala de espera</a>
+  <a href="/previa">Prévia do painel<small>Teste de chamadas sem som na TV</small></a>
+<script>
+fetch('/api/config').then(r => r.json()).then(c => { document.getElementById('posto').textContent = c.posto; });
+</script>
+</body>
+</html>

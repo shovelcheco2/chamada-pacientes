@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Chamada no Painel (PEC)",
+  "version": "0.1.0",
+  "description": "Chama o paciente aberto no PEC (e-SUS) no painel da sala de espera.",
+  "icons": { "16": "icones/icone-16.png", "32": "icones/icone-32.png", "48": "icones/icone-48.png", "128": "icones/icone-128.png" },
+  "action": { "default_title": "Chamada no Painel: configurar a sala deste computador" },
+  "options_page": "opcoes.html",
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage"],
+  "host_permissions": ["https://pec.exemplo.gov.br/*"],
+  "optional_host_permissions": ["http://*/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://pec.exemplo.gov.br/*"],
+      "js": ["conteudo.js"],
+      "css": ["conteudo.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

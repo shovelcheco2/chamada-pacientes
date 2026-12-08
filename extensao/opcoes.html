@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Chamada no Painel: configuração</title>
+<style>
+  :root { --azul: #1a6aa3; --marinho: #282c63; --borda: #cfd5e0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, "Segoe UI", "DejaVu Sans", sans-serif; color: #1b2430; background: #f2f4f7; }
+  header { background: var(--marinho); color: #fff; padding: 18px 28px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; color: #c9cde8; font-size: 14px; }
+  main { max-width: 620px; margin: 28px auto; padding: 0 18px; }
+  section { background: #fff; border-radius: 10px; padding: 22px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+  h2 { font-size: 17px; margin: 0 0 4px; }
+  .ajuda { color: #5b6576; font-size: 14px; margin: 0 0 14px; }
+  .linha { display: flex; gap: 10px; }
+  input[type=text] { flex: 1; font-size: 17px; padding: 10px 12px; border: 2px solid var(--borda); border-radius: 8px; }
+  input[type=text]:focus { outline: none; border-color: var(--azul); }
+  button { font: 600 16px system-ui, sans-serif; padding: 10px 18px; border-radius: 8px; border: 0; background: var(--azul); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: progress; }
+  button:focus-visible { outline: 3px solid #f5c542; outline-offset: 2px; }
+  #salas { display: grid; gap: 8px; }
+  .sala { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 2px solid var(--borda); border-radius: 8px; cursor: pointer; font-size: 17px; }
+  .sala:has(input:checked) { border-color: var(--azul); background: #eef5fb; font-weight: 600; }
+  .sala input { width: 20px; height: 20px; accent-color: var(--azul); }
+  #msg { margin-top: 14px; padding: 12px 14px; border-radius: 8px; display: none; }
+  #msg.ok { display: block; background: #e7f6ec; color: #135c2c; }
+  #msg.erro { display: block; background: #fdeceb; color: #8a1c14; }
+  #atual { font-size: 15px; }
+  #atual strong { color: var(--marinho); }
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Chamada no Painel</h1>
+  <p>Configuração deste computador. Faça uma vez; depois é só usar o botão dentro do PEC.</p>
+</header>
+<main>
+  <section>
+    <h2>1. Endereço do painel</h2>
+    <p class="ajuda">O endereço do Raspberry Pi da sala de espera (aparece no rodapé da TV).</p>
+    <form class="linha" id="form-servidor">
+      <input type="text" id="servidor" placeholder="192.168.0.10:8000" autocomplete="off" spellcheck="false">
+      <button type="submit" id="buscar">Buscar salas</button>
+    </form>
+  </section>
+
+  <section id="passo-sala" class="oculto">
+    <h2>2. Em que sala fica este computador?</h2>
+    <p class="ajuda">As chamadas feitas aqui vão sempre para esta sala.</p>
+    <div id="salas"></div>
+  </section>
+
+  <section>
+    <h2>Situação</h2>
+    <div id="atual">Ainda não configurado.</div>
+    <div id="msg" role="status"></div>
+  </section>
+</main>
+<script src="opcoes.js"></script>
+</body>
+</html>

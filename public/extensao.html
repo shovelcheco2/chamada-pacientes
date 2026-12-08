@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalar a extensão de chamada no PEC</title>
+<style>
+  :root { --azul: #1a6aa3; --marinho: #282c63; --borda: #d6dbe5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.5 "Segoe UI", system-ui, "DejaVu Sans", sans-serif; color: #1b2430; background: #f2f4f7; }
+  header { background: var(--marinho); color: #fff; padding: 22px 28px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; color: #c9cde8; }
+  main { max-width: 760px; margin: 28px auto 60px; padding: 0 18px; }
+  .baixar { display: inline-flex; align-items: center; gap: 10px; background: var(--azul); color: #fff; text-decoration: none;
+    font-weight: 700; font-size: 18px; padding: 14px 24px; border-radius: 10px; }
+  .baixar:hover { background: #155a8b; }
+  .baixar:focus-visible { outline: 3px solid #f5c542; outline-offset: 3px; }
+  ol { padding: 0; list-style: none; counter-reset: passo; margin: 28px 0 0; }
+  ol > li { counter-increment: passo; background: #fff; border-radius: 10px; padding: 16px 18px 16px 64px; margin-bottom: 12px;
+    position: relative; box-shadow: 0 1px 3px rgba(0, 0, 0, .07); }
+  ol > li::before { content: counter(passo); position: absolute; left: 18px; top: 15px; width: 32px; height: 32px; border-radius: 50%;
+    background: var(--marinho); color: #fff; font-weight: 700; display: grid; place-items: center; }
+  code { background: #eef1f6; border: 1px solid var(--borda); border-radius: 6px; padding: 2px 8px; font-size: 16px; }
+  .copiar { font: inherit; font-size: 14px; margin-left: 8px; padding: 3px 10px; border: 1px solid var(--borda); background: #fff; border-radius: 6px; cursor: pointer; }
+  .nota { background: #fff4d6; color: #5a4100; border-radius: 10px; padding: 14px 18px; margin-top: 22px; }
+  h2 { font-size: 19px; margin: 34px 0 10px; }
+  small { color: #5b6576; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Extensão “Chamada no Painel” para o PEC</h1>
+  <p>Coloca o botão “Chamar no painel” no atendimento do PEC. Instale uma vez em cada computador.</p>
+</header>
+<main>
+  <a class="baixar" href="/extensao.zip" download>Baixar a extensão (.zip)</a>
+  <p><small>Já vem com o endereço deste painel: <strong id="endereco"></strong></small></p>
+
+  <ol>
+    <li>Abra o arquivo baixado: botão direito → <strong>Extrair tudo…</strong> Extraia para uma pasta que <strong>não vai ser apagada</strong>,
+      por exemplo <code>C:\ChamadaPainel</code>. Não deixe na pasta Downloads.</li>
+    <li>No Chrome, abra uma aba nova e digite <code id="url-ext">chrome://extensions</code><button class="copiar" data-copia="chrome://extensions">copiar</button></li>
+    <li>Ligue o <strong>Modo do desenvolvedor</strong>, no canto superior direito.</li>
+    <li>Clique em <strong>Carregar sem compactação</strong> e escolha a pasta <code>chamada-no-painel</code> que foi extraída.</li>
+    <li>A configuração abre sozinha: clique em <strong>Buscar salas</strong>, aceite a permissão e escolha <strong>a sala deste computador</strong>.</li>
+    <li>Volte ao PEC e aperte <strong>F5</strong>. Ao abrir um atendimento, o botão <strong>Chamar no painel</strong> aparece no canto inferior direito.</li>
+  </ol>
+
+  <div class="nota">Para trocar a sala depois: clique no ícone da extensão (na barra do Chrome, peça de quebra-cabeça) → Chamada no Painel.</div>
+
+  <h2>Atualizar para uma versão nova</h2>
+  <p>Baixe o .zip de novo, extraia <strong>por cima da mesma pasta</strong> (substituindo os arquivos) e, em
+    <code>chrome://extensions</code>, clique no botão de recarregar (↻) da extensão. A sala escolhida continua salva.</p>
+</main>
+<script>
+document.getElementById('endereco').textContent = location.host;
+document.querySelectorAll('[data-copia]').forEach(b => b.addEventListener('click', () => {
+  const t = document.createElement('textarea');
+  t.value = b.dataset.copia; document.body.appendChild(t); t.select();
+  const ok = document.execCommand('copy'); t.remove();
+  b.textContent = ok ? 'copiado ✓' : 'selecione e copie';
+}));
+</script>
+</body>
+</html>

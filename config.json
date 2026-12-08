@@ -1,0 +1,82 @@
+{
+  "posto": "Unidade Básica de Saúde",
+  "pec": "https://pec.exemplo.gov.br",
+  "porta": 8000,
+  "voz": {
+    "modelo": "~/vozes/pt_BR-cadu-medium.onnx",
+    "velocidade": 1.1
+  },
+  "painel": {
+    "segundos_na_tela": 15,
+    "limpar_as": [
+      "12:30",
+      "00:00"
+    ]
+  },
+  "planta": {
+    "arquivo": "plantas/planta-exemplo.svg",
+    "provisoria": false
+  },
+  "pronuncias": {
+    "Espindola": "Espíndola"
+  },
+  "salas": [
+    {
+      "id": "consultorio1",
+      "nome": "Consultório 1",
+      "destino_falado": "ao consultório 1",
+      "cor": "#1A6AA3",
+      "simbolo": "",
+      "seta": "esquerda",
+      "foto_porta": null
+    },
+    {
+      "id": "consultorio2",
+      "nome": "Consultório 2",
+      "destino_falado": "ao consultório 2",
+      "cor": "#1A6AA3",
+      "simbolo": "",
+      "seta": "frente",
+      "foto_porta": null
+    },
+    {
+      "id": "triagem",
+      "nome": "Triagem",
+      "destino_falado": "à triagem",
+      "cor": "#1A6AA3",
+      "simbolo": "",
+      "seta": "frente",
+      "foto_porta": null
+    },
+    {
+      "id": "vacina",
+      "nome": "Sala de Vacina",
+      "destino_falado": "à sala de vacina",
+      "cor": "#1A6AA3",
+      "simbolo": "",
+      "seta": "direita",
+      "foto_porta": null
+    },
+    {
+      "id": "enfermagem",
+      "nome": "Enfermagem",
+      "destino_falado": "à enfermagem",
+      "cor": "#1A6AA3",
+      "simbolo": "",
+      "seta": "esquerda",
+      "foto_porta": null
+    },
+    {
+      "id": "odontologia",
+      "nome": "Odontologia",
+      "destino_falado": "à odontologia",
+      "cor": "#1A6AA3",
+      "simbolo": "",
+      "seta": "direita",
+      "foto_porta": null
+    }
+  ],
+  "fala": {
+    "modelo": "{nome}, dirija-se {destino}."
+  }
+}

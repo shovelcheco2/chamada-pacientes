@@ -1,0 +1,15 @@
+[Unit]
+Description=Chamada de Pacientes (servidor)
+After=network.target
+Wants=network.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/chamada-pacientes
+Environment=PIPER_PYTHON=/home/pi/piper-venv/bin/python
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
