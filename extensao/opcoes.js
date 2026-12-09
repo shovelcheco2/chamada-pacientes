@@ -31,7 +31,13 @@ async function buscarSalas(evento) {
     $('salas').dataset.servidor = r.servidor;
     $('salas').salas = r.salas;
     $('passo-sala').classList.remove('oculto');
-    msg('ok', `Painel encontrado (${r.posto || r.servidor}). Escolha a sala.`);
+    if (sala && r.salas.some(s => s.id === sala.id)) {
+      await chrome.storage.local.set({ servidor: r.servidor });
+      await mostrarAtual();
+      msg('ok', `Painel encontrado (${r.posto || r.servidor}). Endereço salvo.`);
+    } else {
+      msg('ok', `Painel encontrado (${r.posto || r.servidor}). Escolha a sala.`);
+    }
   } catch (e) {
     msg('erro', e.message || String(e));
   } finally {
@@ -47,7 +53,26 @@ $('salas').addEventListener('change', async e => {
   msg('ok', `Pronto. As chamadas deste computador vão para ${s.nome}.`);
 });
 
+async function salvar() {
+  $('salvar').disabled = true;
+  msg('', '');
+  try {
+    const { servidor } = await chrome.runtime.sendMessage({ tipo: 'normalizar', servidor: $('servidor').value || PADRAO });
+    if (!servidor) throw new Error('Digite o endereço que aparece no rodapé da TV.');
+    const ok = await chrome.permissions.request({ origins: [servidor + '/*'] });
+    if (!ok) throw new Error('Sem a permissão, a extensão não consegue falar com o painel.');
+    await chrome.storage.local.set({ servidor });
+    await mostrarAtual();
+    msg('ok', `Endereço salvo: ${servidor}`);
+  } catch (e) {
+    msg('erro', e.message || String(e));
+  } finally {
+    $('salvar').disabled = false;
+  }
+}
+
 $('form-servidor').addEventListener('submit', buscarSalas);
+$('salvar').addEventListener('click', salvar);
 
 mostrarAtual().then(async ({ servidor }) => {
   if (servidor && await chrome.permissions.contains({ origins: [servidor + '/*'] })) buscarSalas();

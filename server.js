@@ -473,10 +473,10 @@ function listarArquivos(pasta, base = '') {
   });
 }
 function manifestDoPec(texto, pec) {
-  const origem = new URL(pec).origin + '/*';
+  const origens = [].concat(pec).map(e => new URL(e).origin + '/*');
   const m = JSON.parse(texto);
-  m.host_permissions = [origem];
-  m.content_scripts.forEach(c => { c.matches = [origem]; });
+  m.host_permissions = origens;
+  m.content_scripts.forEach(c => { c.matches = origens; });
   return JSON.stringify(m, null, 2) + '\n';
 }
 function zipDaExtensao(enderecoPainel) {

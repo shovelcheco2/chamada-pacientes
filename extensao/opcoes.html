@@ -18,6 +18,7 @@
   input[type=text] { flex: 1; font-size: 17px; padding: 10px 12px; border: 2px solid var(--borda); border-radius: 8px; }
   input[type=text]:focus { outline: none; border-color: var(--azul); }
   button { font: 600 16px system-ui, sans-serif; padding: 10px 18px; border-radius: 8px; border: 0; background: var(--azul); color: #fff; cursor: pointer; }
+  button.secundario { background: #fff; color: var(--azul); border: 2px solid var(--azul); padding: 8px 16px; }
   button:disabled { opacity: .6; cursor: progress; }
   button:focus-visible { outline: 3px solid #f5c542; outline-offset: 2px; }
   #salas { display: grid; gap: 8px; }
@@ -43,6 +44,7 @@
     <p class="ajuda">O endereço do Raspberry Pi da sala de espera (aparece no rodapé da TV).</p>
     <form class="linha" id="form-servidor">
       <input type="text" id="servidor" placeholder="192.168.0.10:8000" autocomplete="off" spellcheck="false">
+      <button type="button" id="salvar" class="secundario">Salvar</button>
       <button type="submit" id="buscar">Buscar salas</button>
     </form>
   </section>

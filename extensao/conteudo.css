@@ -1,19 +1,19 @@
-
-#cnp-raiz { position: fixed; right: 24px; bottom: 24px; z-index: 2147483000;
-  display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font-family: inherit; }
-#cnp-botao { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 20px;
-  border: 0; border-radius: 24px; background: #1a6aa3; color: #fff; cursor: pointer;
-  font-family: inherit; font-size: 16px; font-weight: 700; line-height: 1;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .25); white-space: nowrap; }
-#cnp-botao svg { width: 22px; height: 22px; flex: none; }
-#cnp-botao small { font-weight: 400; opacity: .9; margin-left: 2px; font-size: 14px; }
+/* Altura, cantos, fonte e cor vêm do botão do PEC (casarEstilo em conteudo.js). */
+#cnp-raiz { position: relative; display: inline-flex; vertical-align: middle; flex: none; }
+#cnp-botao { --cnp-cor: #0069d0;
+  display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; height: 32px; padding: 0 16px; margin: 0;
+  border: 1px solid var(--cnp-cor); border-radius: 4px; background: #fff; color: var(--cnp-cor); cursor: pointer;
+  font: inherit; font-weight: 700; line-height: 1; white-space: nowrap; }
+#cnp-botao svg { width: 16px; height: 16px; flex: none; }
+#cnp-botao small { font-size: .9em; font-weight: 400; }
 #cnp-botao small::before { content: "· "; }
-#cnp-botao:hover { background: #155a8b; }
-#cnp-botao:focus-visible { outline: 3px solid #f5c542; outline-offset: 3px; }
-#cnp-botao:disabled { cursor: progress; opacity: .85; }
-#cnp-botao[data-estado="ok"] { background: #1e7d45; cursor: default; opacity: 1; }
+#cnp-botao:hover:not(:disabled) { background: #f0f6fd; }
+#cnp-botao:focus-visible { outline: 2px solid var(--cnp-cor); outline-offset: 2px; }
+#cnp-botao:disabled { cursor: progress; }
+#cnp-botao[data-estado="ok"] { background: #1e7d45; border-color: #1e7d45; color: #fff; cursor: default; }
 #cnp-aviso:empty { display: none; }
-#cnp-aviso { max-width: 360px; padding: 8px 12px; border-radius: 6px; font-size: 14px; line-height: 1.35;
+#cnp-aviso { position: absolute; right: 0; top: calc(100% + 6px); z-index: 2147483000; width: max-content; max-width: 340px;
+  padding: 8px 12px; border-radius: 4px; font-size: 14px; font-weight: 400; line-height: 1.35;
   background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
 #cnp-aviso.erro { color: #8a1c14; background: #fdeceb; }
 #cnp-aviso.alerta { color: #6a4a00; background: #fff4d6; }

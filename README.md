@@ -137,7 +137,7 @@ endereço do PEC pelos do seu local.
 | --- | --- |
 | `posto` | Nome das unidades no topo do painel; separe com ` · ` |
 | `logo` | Imagem no topo do painel, relativa a `public/` (ex.: `img/logo.png`); sem ela o painel mostra só o nome |
-| `pec` | Endereço do PEC do município; o `.zip` da extensão baixado do painel já sai com ele |
+| `pec` | Endereço do PEC do município, ou uma lista quando ele também é aberto pelo IP (`["https://pec.exemplo.gov.br", "http://203.0.113.10"]`); o `.zip` da extensão baixado do painel já sai com eles |
 | `porta` | Porta HTTP (padrão 8000) |
 | `voz.modelo` | Caminho do modelo Piper (`~` e caminhos relativos ao projeto são aceitos) |
 | `voz.velocidade` | `length_scale` do Piper: acima de 1 fala mais devagar |
@@ -175,8 +175,9 @@ Se a sala chamada não estiver na planta, a tela de chamada aparece sem ela.
 
 ## Extensão do PEC
 
-A extensão (`extensao/`, Manifest V3) mostra o botão **Chamar no painel** na tela
-de atendimento do PEC. O nome do cidadão (o nome social, se houver) e o do
+A extensão (`extensao/`, Manifest V3) põe o botão **Chamar no painel** no
+cabeçalho do atendimento e da escuta inicial do PEC, ao lado do botão SUS
+Digital, com a mesma altura, fonte e cor dele. O nome do cidadão (o nome social, se houver) e o do
 profissional vêm da API GraphQL do próprio PEC, com a sessão de quem está
 logado. Nada é guardado: o nome vai direto para o painel.
 
@@ -189,6 +190,10 @@ computador.
 Para instalar a partir da pasta `extensao/` sem passar pelo painel, troque
 `https://pec.exemplo.gov.br` pelo endereço do seu PEC em `host_permissions` e
 `content_scripts.matches` no `extensao/manifest.json`.
+
+Na tela de configuração, **Salvar** guarda só o endereço do painel (útil quando
+o IP do Raspberry Pi muda) e **Buscar salas** lista as salas para escolher a
+deste computador.
 
 ## API
 

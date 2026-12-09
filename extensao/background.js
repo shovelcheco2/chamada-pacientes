@@ -1,3 +1,4 @@
+// A página do PEC é HTTPS e o painel é HTTP na rede local: só a extensão consegue falar com o painel.
 'use strict';
 
 const TEMPO_LIMITE_MS = 8000;
@@ -62,6 +63,7 @@ chrome.runtime.onMessage.addListener((msg, _remetente, responder) => {
   return true;
 });
 
+// Numa aba, não num popup: o pedido de permissão fecharia o popup.
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {

@@ -1,12 +1,19 @@
+// O botão entra no cabeçalho do atendimento e da escuta inicial, antes do botão "SUS Digital" do PEC.
+// Os dados vêm da API do PEC, com a sessão de quem está logado. Nada é guardado.
 'use strict';
 
-const RE_ATENDIMENTO = /\/lista-atendimento\/atendimento\/(\d+)(\/|$)/;
+const RE_ATENDIMENTO = /^\/lista-atendimento\/(?:atendimento|escuta-inicial)\/(\d+)(\/|$)/;
+const RE_ANCORA = /sus\s*digital/i;
 const PAUSA_APOS_CHAMAR_MS = 4000;
+const AVISO_SOME_MS = 10000;
 
 let raiz = null;
 let botao = null;
 let aviso = null;
+let ancora = null;
 let atendimentoAtual = null;
+let chamando = false;
+let timerAviso = null;
 let config = { sala: null };
 
 async function gql(query, variables) {
@@ -41,41 +48,65 @@ function formatarNome(t) {
 }
 
 function criar() {
-  raiz = document.createElement('div');
+  raiz = document.createElement('span');
   raiz.id = 'cnp-raiz';
   raiz.innerHTML = `
-    <div id="cnp-aviso" role="status" aria-live="polite"></div>
     <button type="button" id="cnp-botao">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z" fill="currentColor"/>
         <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <span id="cnp-texto"></span>
-    </button>`;
-  document.body.appendChild(raiz);
+    </button>
+    <span id="cnp-aviso" role="status" aria-live="polite"></span>`;
   botao = raiz.querySelector('#cnp-botao');
   aviso = raiz.querySelector('#cnp-aviso');
   botao.addEventListener('click', aoClicar);
   atualizarTexto();
 }
 
+function casarEstilo() {
+  if (!ancora || !botao) return;
+  const s = getComputedStyle(ancora);
+  const cor = s.backgroundColor && s.backgroundColor !== 'rgba(0, 0, 0, 0)' ? s.backgroundColor : s.color;
+  botao.style.setProperty('--cnp-cor', cor);
+  botao.style.height = s.height;
+  botao.style.borderRadius = s.borderRadius;
+  botao.style.fontFamily = s.fontFamily;
+  botao.style.fontSize = s.fontSize;
+  botao.style.fontWeight = s.fontWeight;
+  botao.style.paddingLeft = botao.style.paddingRight = s.paddingLeft;
+  const pai = getComputedStyle(ancora.parentElement);
+  const temGap = /flex|grid/.test(pai.display) && parseFloat(pai.columnGap) > 0;
+  raiz.style.marginRight = temGap ? '0' : '8px';
+}
+
 function atualizarTexto(estado) {
   if (!botao) return;
   const texto = raiz.querySelector('#cnp-texto');
   botao.dataset.estado = estado || '';
-  if (!config.sala) { texto.textContent = 'Configurar chamada no painel'; return; }
+  botao.disabled = chamando;
+  if (!config.sala) {
+    texto.textContent = 'Configurar chamada';
+    botao.title = 'Escolher a sala deste computador para chamar no painel';
+    return;
+  }
+  botao.title = `Chamar o paciente deste atendimento no painel (${config.sala.nome})`;
   texto.innerHTML = estado === 'chamando' ? 'Chamando…'
-    : estado === 'ok' ? 'Chamado no painel ✓'
+    : estado === 'ok' ? 'Chamado ✓'
     : `Chamar no painel <small>${escapar(config.sala.nome)}</small>`;
 }
 
 function mostrarAviso(tipo, texto) {
+  if (!aviso) return;
   aviso.className = tipo || '';
   aviso.textContent = texto || '';
+  clearTimeout(timerAviso);
+  if (texto) timerAviso = setTimeout(() => mostrarAviso('', ''), AVISO_SOME_MS);
 }
 
 async function aoClicar() {
   if (!config.sala) { chrome.runtime.sendMessage({ tipo: 'opcoes' }); return; }
-  if (botao.disabled) return;
-  botao.disabled = true;
+  if (chamando || !atendimentoAtual) return;
+  chamando = true;
   atualizarTexto('chamando');
   mostrarAviso('', '');
   try {
@@ -85,17 +116,26 @@ async function aoClicar() {
     atualizarTexto('ok');
     if (!r.paineis) mostrarAviso('alerta', 'Chamada enviada, mas o painel da TV parece desligado.');
     else if (!r.voz) mostrarAviso('alerta', 'Chamada na tela, mas a voz está desligada no painel.');
-    setTimeout(() => { botao.disabled = false; atualizarTexto(); }, PAUSA_APOS_CHAMAR_MS);
+    setTimeout(() => { chamando = false; atualizarTexto(); }, PAUSA_APOS_CHAMAR_MS);
   } catch (e) {
     mostrarAviso('erro', e.message || String(e));
-    botao.disabled = false;
+    chamando = false;
     atualizarTexto();
   }
 }
 
+function acharAncora() {
+  if (ancora && ancora.isConnected) return ancora;
+  ancora = null;
+  for (const el of document.querySelectorAll('button, a, [role="button"]')) {
+    if (raiz && raiz.contains(el)) continue;
+    if (RE_ANCORA.test(el.textContent || '') || RE_ANCORA.test(el.getAttribute('aria-label') || '')) return (ancora = el);
+  }
+  return null;
+}
+
 function remover() {
   if (raiz) raiz.remove();
-  raiz = botao = aviso = null;
 }
 
 function verificar() {
@@ -103,10 +143,15 @@ function verificar() {
   const id = m ? m[1] : null;
   if (id !== atendimentoAtual) {
     atendimentoAtual = id;
-    if (raiz) { mostrarAviso('', ''); botao.disabled = false; atualizarTexto(); }
+    mostrarAviso('', '');
   }
-  if (id && !raiz) criar();
-  if (!id && raiz) remover();
+  const a = id && acharAncora();
+  if (!a) { remover(); return; }
+  if (!raiz) criar();
+  if (raiz.nextElementSibling !== a || !raiz.isConnected) {
+    a.parentElement.insertBefore(raiz, a);
+    casarEstilo();
+  }
 }
 
 function escapar(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -116,5 +161,14 @@ chrome.storage.onChanged.addListener(mud => {
   if (mud.sala) { config.sala = mud.sala.newValue || null; atualizarTexto(); }
 });
 
-setInterval(verificar, 600);
+// O PEC troca de tela sem recarregar a página.
+let pendente = false;
+function agendar() {
+  if (pendente) return;
+  pendente = true;
+  requestAnimationFrame(() => { pendente = false; verificar(); });
+}
+new MutationObserver(agendar).observe(document.documentElement, { childList: true, subtree: true });
+window.addEventListener('popstate', agendar);
+setInterval(verificar, 1000);
 verificar();
